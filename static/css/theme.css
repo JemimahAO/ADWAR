@@ -1,0 +1,355 @@
+/* AdminKit Theme Overrides */
+
+:root {
+    --adminkit-primary: #16a34a;
+    --adminkit-primary-dark: #15803d;
+    --adminkit-primary-light: #4ade80;
+    --adminkit-text-color: #111827;
+    --adminkit-text-muted: #6b7280;
+    --adminkit-text-light: #e5e7eb;
+    --adminkit-bg-color: #ffffff;
+    --adminkit-bg-dark: #18181b;
+    --adminkit-success: #16a34a;
+    --adminkit-warning: #f59e0b;
+    --adminkit-danger: #dc2626;
+}
+
+/* Feather Icons */
+[data-feather] {
+    display: inline-block;
+    width: 16px !important;
+    height: 16px !important;
+    vertical-align: middle;
+    color: var(--adminkit-primary) !important;
+    font-size: 0.875rem;
+}
+
+/* Ensure icons are visible in input groups */
+.input-group-text [data-feather] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px !important;
+    height: 16px !important;
+    color: var(--adminkit-primary) !important;
+    font-size: 0.875rem;
+}
+
+/* Ensure icons in labels are also green */
+.form-label [data-feather] {
+    color: var(--adminkit-primary) !important;
+}
+
+/* Logo and Card Styling */
+.auth-logo-img {
+    height: 60px !important;
+    width: auto;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.auth-card {
+    width: 100% !important;
+    max-width: 450px !important;
+    margin: 0 auto;
+}
+
+.auth-card .card-body {
+    padding: 2rem !important;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.auth-welcome-text {
+    font-size: 1.1rem;
+    color: #6b7280;
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+    text-align: center;
+    padding: 0 1rem;
+}
+
+.auth-welcome-text p {
+    margin: 0;
+    font-weight: 500;
+    color: var(--adminkit-text-color);
+    margin-bottom: 0.5rem;
+}
+
+/* Link styling */
+a {
+    color: var(--adminkit-primary) !important;
+    text-decoration: none !important;
+    transition: color 0.15s ease !important;
+}
+
+/* Handle text-primary class */
+.text-primary {
+    color: var(--adminkit-primary) !important;
+}
+
+.text-primary:hover {
+    color: var(--adminkit-primary-dark) !important;
+}
+
+/* Override Bootstrap's default link colors */
+:root {
+    --bs-link-color: var(--adminkit-primary);
+    --bs-link-hover-color: var(--adminkit-primary-dark);
+    --bs-primary: var(--adminkit-primary);
+    --bs-primary-rgb: 22, 163, 74;
+}
+
+/* Form layout */
+.auth-form-group {
+    margin-bottom: 1.25rem;
+    position: relative;
+}
+
+.form-label {
+    margin-bottom: 0.5rem;
+    color: var(--adminkit-text-color);
+    font-weight: 500;
+}
+
+.input-group {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    height: 40px;
+    border-radius: 0.5rem;
+    background-color: var(--adminkit-bg-color);
+}
+
+.input-group-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1rem;
+    background-color: var(--adminkit-bg-color);
+    border: 1px solid #e2e8f0;
+    border-right: none;
+    border-radius: 0.5rem 0 0 0.5rem;
+    width: 40px;
+}
+
+.input-group-text i {
+    width: 20px;
+    height: 20px;
+    color: #6b7280;
+}
+
+.form-control {
+    flex: 1;
+    border: 1px solid #e2e8f0;
+    border-left: none;
+    border-radius: 0 0.5rem 0.5rem 0;
+    padding: 0.75rem 1rem;
+    height: 100%;
+    background-color: var(--adminkit-bg-color);
+}
+
+.form-control:focus {
+    border-color: var(--adminkit-primary);
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+    outline: 0;
+}
+
+/* Button styling */
+.btn-primary {
+    width: 100%;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    background-color: var(--adminkit-primary);
+    border-color: var(--adminkit-primary);
+    border-radius: 0.5rem;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+}
+
+.btn-primary:hover {
+    background-color: var(--adminkit-primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(22, 163, 74, 0.2);
+}
+
+.btn-primary:focus {
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    outline: none;
+}
+
+/* Feather icon in button */
+.btn-primary .feather {
+    width: 14px;
+    height: 14px;
+    margin-right: 0.5rem;
+}
+
+/* Form layout */
+.auth-form-group {
+    margin-bottom: 1.25rem;
+    position: relative;
+}
+
+.form-label {
+    margin-bottom: 0.5rem;
+    color: var(--adminkit-text-color);
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+/* Input group styling */
+.input-group {
+    border-radius: 0.5rem;
+    overflow: hidden;
+    height: 44px;
+}
+
+.input-group-text {
+    background-color: var(--adminkit-bg-color);
+    border: 1px solid #e2e8f0;
+    border-right: none;
+    padding: 0.75rem 1rem;
+    width: 36px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.form-control {
+    border: 1px solid #e2e8f0;
+    border-left: none;
+    padding: 0.75rem 1rem;
+    background-color: var(--adminkit-bg-color);
+    height: 100%;
+    font-size: 0.875rem;
+}
+
+.form-control:focus {
+    border-color: var(--adminkit-primary);
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+
+/* Remember me checkbox */
+.form-check {
+    margin-bottom: 1.25rem;
+}
+
+.form-check-input {
+    margin-top: 0.3rem;
+}
+
+.form-check-label {
+    color: #6b7280;
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+/* Card body spacing */
+.auth-card .card-body {
+    padding: 3rem;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+/* Alert styling */
+.alert {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    background-color: var(--adminkit-bg-color);
+}
+
+.alert .feather {
+    width: 16px;
+    height: 16px;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+    color: var(--adminkit-primary);
+}
+
+.alert-danger {
+    border-color: #f8d7da;
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+.alert-success {
+    border-color: #d1e7dd;
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.alert-info {
+    border-color: #cff4fc;
+    background-color: #cff4fc;
+    color: #055160;
+}
+
+.alert-warning {
+    border-color: #fff3cd;
+    background-color: #fff3cd;
+    color: #664d03;
+}
+
+.alert .d-flex {
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.alert div {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Extra links styling */
+.text-muted {
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin-bottom: 0;
+}
+
+.text-muted a {
+    color: var(--adminkit-primary);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.text-muted a:hover {
+    color: var(--adminkit-primary-dark);
+    text-decoration: underline;
+}
+
+/* Navbar styling */
+.navbar {
+    background-color: var(--adminkit-bg-color);
+}
+
+.navbar-brand {
+    color: var(--adminkit-text-color);
+}
+
+/* Sidebar styling */
+.sidebar {
+    background-color: var(--adminkit-bg-dark);
+}
+
+.sidebar .nav-link {
+    color: var(--adminkit-text-light);
+}
+
+.sidebar .nav-link.active {
+    background: linear-gradient(90deg, 
+        rgba(var(--adminkit-primary-rgb), 0.1) 0%, 
+        rgba(var(--adminkit-primary-rgb), 0.0875) 50%, 
+        rgba(0, 0, 0, 0) 100%
+    );
+    color: var(--adminkit-text-color);
+}

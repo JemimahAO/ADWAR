@@ -1,0 +1,123 @@
+{% extends 'authentication/auth.html' %}
+
+{% block header_text %}
+    <p class="auth-welcome-text">Welcome to your SQL Injection Detection System</p>
+{% endblock %}
+
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <i class="feather-alert-circle me-2"></i>{{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<form method="POST" class="auth-form">
+    {% csrf_token %}
+    
+    {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+            <div class="alert alert-danger">
+                <i class="feather-alert-circle me-2"></i>{{ error }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="auth-form-group">
+        <label class="form-label">Username</label>
+        <div class="input-group">
+            <span class="input-group-text">
+                <i class="feather-user"></i>
+            </span>
+            <input class="form-control{% if form.username.errors %} is-invalid{% endif %}" 
+                   type="text" 
+                   name="username" 
+                   placeholder="Choose a username" 
+                   required>
+            {% if form.username.errors %}
+                {% for error in form.username.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="auth-form-group">
+        <label class="form-label">Email</label>
+        <div class="input-group">
+            <span class="input-group-text">
+                <i class="feather-mail"></i>
+            </span>
+            <input class="form-control{% if form.email.errors %} is-invalid{% endif %}" 
+                   type="email" 
+                   name="email" 
+                   placeholder="Enter your email" 
+                   required>
+            {% if form.email.errors %}
+                {% for error in form.email.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="auth-form-group">
+        <label class="form-label">Password</label>
+        <div class="input-group">
+            <span class="input-group-text">
+                <i class="feather-lock"></i>
+            </span>
+            <input class="form-control{% if form.password1.errors %} is-invalid{% endif %}" 
+                   type="password" 
+                   name="password1" 
+                   placeholder="Create a password" 
+                   required>
+            {% if form.password1.errors %}
+                {% for error in form.password1.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="auth-form-group">
+        <label class="form-label">Confirm Password</label>
+        <div class="input-group">
+            <span class="input-group-text">
+                <i class="feather-lock"></i>
+            </span>
+            <input class="form-control{% if form.password2.errors %} is-invalid{% endif %}" 
+                   type="password" 
+                   name="password2" 
+                   placeholder="Confirm your password" 
+                   required>
+            {% if form.password2.errors %}
+                {% for error in form.password2.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="auth-form-group">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="terms">
+            <label class="form-check-label" for="terms">I agree to the terms and conditions</label>
+        </div>
+    </div>
+    <div class="auth-form-group">
+        <button type="submit" class="btn btn-primary w-100">
+            <i class="feather-user-plus me-2"></i>Create Account
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_links %}
+    <div class="text-center mt-3">
+        <p class="text-muted mb-0">
+            Already have an account? <a href="{% url 'authentication:login' %}" class="text-primary">Sign In</a>
+        </p>
+    </div>
+{% endblock %}

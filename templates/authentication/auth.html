@@ -1,0 +1,140 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- AdminKit CSS -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+    <link
+      rel="shortcut icon"
+      href="{% static 'adminkit/src/assets/images/adwar-logo.png' %}"
+    />
+    <link href="{% static 'adminkit/src/assets/css/app.css' %}" rel="stylesheet" />
+    <link
+      href="{% static 'adminkit/src/assets/css/app-dark.css' %}"
+      rel="stylesheet"
+    />
+    <link href="{% static 'css/theme.css' %}" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      .auth-logo {
+        text-align: center;
+        margin-bottom: 1rem;
+      }
+
+      .auth-logo-img {
+        height: 60px;
+        width: auto;
+        max-width: 100%;
+        margin: 0 auto;
+      }
+
+      .auth-title {
+        font-size: 1.25rem;
+        color: #16a34a;
+        margin-bottom: 0.5rem;
+      }
+
+      .auth-welcome-text {
+        margin-bottom: 1.25rem;
+      }
+
+      /* Form spacing */
+      .auth-form-group {
+        margin-bottom: 1.25rem;
+      }
+
+      .form-control {
+        margin-bottom: 1.25rem;
+        height: 40px;
+      }
+
+      .input-group {
+        height: 40px;
+      }
+
+      .input-group-text {
+        height: 40px;
+        padding: 0.75rem 1rem;
+      }
+
+      .form-check {
+        margin-bottom: 1.25rem;
+      }
+
+      .btn-primary {
+        margin-top: 1.25rem;
+      }
+      .form-label {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-bottom: 0.5rem;
+      }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body>
+    <div class="d-table w-100 h-100">
+      <div class="d-table-cell align-middle">
+        <div class="container">
+          <div class="row">
+            <div class="col-sm-8 col-md-6 col-lg-4 mx-auto">
+              <div class="card auth-card">
+                <div class="card-body">
+                  <div class="auth-header">
+                    <div class="auth-logo">
+                      <img
+                        src="{% static 'adminkit/src/assets/images/adwar-logo.png' %}"
+                        alt="ADWAR Logo"
+                        class="auth-logo-img"
+                      />
+                    </div>
+                    <div class="auth-welcome-text">
+                      {% block header_text %}{% endblock %}
+                    </div>
+                  </div>
+                  <div class="auth-content">
+                    {% block content %}{% endblock %}
+                  </div>
+                  <div class="auth-footer">
+                    {% block extra_links %}{% endblock %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AdminKit JS -->
+    <script src="{% static 'adminkit/static/js/app.js' %}"></script>
+
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script>
+      // Debug logging
+      console.log('Feather icons script loaded');
+      
+      // Initialize Feather icons after AdminKit JS
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded, initializing Feather icons');
+        feather.replace({
+          width: 24,
+          height: 24,
+          color: '#16a34a'
+        });
+        console.log('Feather icons initialized');
+      });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

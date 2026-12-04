@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_js %}
+<script>
+// Avatar preview function
+document.addEventListener('DOMContentLoaded', function() {
+    const avatarInput = document.querySelector('input[name="avatar"]');
+    
+    if (avatarInput) {
+        avatarInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Update the existing avatar image
+                    const avatarImg = avatarInput.nextElementSibling;
+                    if (avatarImg) {
+                        avatarImg.src = e.target.result;
+                        avatarImg.style.width = '100px';
+                        avatarImg.style.height = '100px';
+                        avatarImg.style.objectFit = 'cover';
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+
+{% block title %}Profile - ADWAR{% endblock %}
+
+{% block content %}
+<div class="card card-body border-0 shadow mb-4">
+    <div class="row align-items-center">
+        <div class="col-md-3 text-center">
+            <img src="{{ user.profile.avatar.url|default:'/media/avatars/default-avatar.jpg' }}" class="img-fluid rounded-circle mb-4" alt="Profile picture" style="width: 200px; height: 200px; object-fit: cover;">
+        </div>
+        <div class="col-md-9">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="h3 mb-2">{{ user.username }}</h2>
+                    <p class="text-muted mb-4">{{ user.email }}</p>
+                </div>
+            </div>
+            
+            <form method="post" enctype="multipart/form-data" id="profile-form">
+                {% csrf_token %}
+                {% if edit_mode %}
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="form-group">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control" name="username" value="{{ user.username }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" name="email" value="{{ user.email }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="form-group">
+                                <label class="form-label">First Name</label>
+                                <input type="text" class="form-control" name="first_name" value="{{ user.first_name }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="form-group">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" class="form-control" name="last_name" value="{{ user.last_name }}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="form-group">
+                                <label class="form-label">Profile Picture</label>
+                                <div class="d-flex align-items-center">
+                                    <input type="file" class="form-control" name="avatar" accept="image/*">
+                                    <img src="{{ profile.avatar.url|default:'/media/avatars/default-avatar.jpg' }}" alt="Current avatar" class="avatar img-fluid rounded me-2" style="width: 50px; height: 50px; object-fit: cover;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Last Login</label>
+                            <p class="form-control-plaintext">{{ user.last_login|date:"F j, Y H:i" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Date Joined</label>
+                            <p class="form-control-plaintext">{{ user.date_joined|date:"F j, Y H:i" }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <button type="submit" name="edit_mode" value="false" class="btn btn-secondary">Cancel</button>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Username</label>
+                            <p class="form-control-plaintext">{{ user.username }}</p>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Email</label>
+                            <p class="form-control-plaintext">{{ user.email }}</p>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">First Name</label>
+                            <p class="form-control-plaintext">{{ user.first_name }}</p>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Last Name</label>
+                            <p class="form-control-plaintext">{{ user.last_name }}</p>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Profile Picture</label>
+                            <img src="{{ profile.avatar.url|default:'/media/avatars/default-avatar.jpg' }}" alt="Profile picture" class="avatar img-fluid rounded" style="width: 100px; height: 100px; object-fit: cover;">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Last Login</label>
+                            <p class="form-control-plaintext">{{ user.last_login|date:"F j, Y H:i" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Date Joined</label>
+                            <p class="form-control-plaintext">{{ user.date_joined|date:"F j, Y H:i" }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <button type="submit" name="edit_mode" value="true" class="btn btn-primary">Edit Profile</button>
+                        </div>
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

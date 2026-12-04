@@ -1,0 +1,45 @@
+// Import AdminKit variables first
+@import "1-variables/_app";
+
+// Override AdminKit variables
+$sidebar-bg: #16a34a !default; // ADWAR green
+$sidebar-brand-padding-y: 1.5rem !default;
+$sidebar-brand-padding-x: 1.5rem !default;
+$sidebar-brand-font-weight: 700 !default;
+$sidebar-brand-font-size: 1.5rem !default;
+
+// Sidebar Links
+$sidebar-link-padding-y: 1.25rem !default;
+$sidebar-link-padding-x: 1.5rem !default;
+$sidebar-link-margin-y: 0.25rem !default;
+$sidebar-link-border-radius: 0.5rem !default;
+$sidebar-link-hover-bg: rgba(0, 0, 0, 0.03) !default;
+$sidebar-link-active-bg: rgba(0, 0, 0, 0.05) !default;
+
+// Cards
+$card-spacer-y: 1.25rem !default;
+$card-spacer-x: 1.25rem !default;
+$card-cap-padding-y: 1rem !default;
+$card-cap-padding-x: $card-spacer-x !default;
+
+// Tables
+$table-striped-bg: #f3f4f6 !default;
+
+// Colors
+$primary: #16a34a !default;
+$success: #16a34a !default;
+$warning: #f59e0b !default;
+$danger: #dc2626 !default;
+$secondary: #f3f4f6 !default;
+$dark: #374151 !default;
+$light: #ffffff !default;
+
+// Dark mode colors
+$dark-bg: #18181b !default;
+$dark-card-bg: #1f2937 !default;
+$dark-text: #e5e7eb !default;
+
+// Stats
+$stat-bg: lighten($primary, 35%) !default;
+$stat-icon-color: $primary !default;
+$stat-padding: $spacer * 0.75 !default;

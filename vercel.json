@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "adwar_project/asgi.py": {
+      "maxDuration": 60
+    },
+    "adwar_project/wsgi.py": {
+      "maxDuration": 60
+    }
+  }
+}

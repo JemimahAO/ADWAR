@@ -1,0 +1,38 @@
+/* Sidebar Brand (Logo) Styles */
+.sidebar-brand {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.sidebar-brand-img {
+    height: 50px;
+    margin-right: 1.5rem;
+}
+
+.sidebar-brand span {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.sidebar-brand:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* Sidebar Link Styles */
+.sidebar-link {
+    padding: 1.25rem 1.5rem !important;
+    margin: 0.25rem 0 !important;
+    border-radius: 0.5rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.sidebar-link:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+    margin: 0.125rem 0 !important;
+}
+
+.sidebar-link.active {
+    margin: 0.125rem 0 !important;
+    background-color: rgba(0, 0, 0, 0.05);
+}

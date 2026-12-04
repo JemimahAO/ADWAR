@@ -1,0 +1,911 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    .score-badge {
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        padding: 10px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .score-value {
+        font-weight: bold;
+        color: #dc3545;
+    }
+    
+    .severity-badge {
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        padding: 10px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .badge.High {
+        background-color: #dc3545;
+        color: white;
+    }
+    
+    .badge.Medium {
+        background-color: #ffc107;
+        color: black;
+    }
+    
+    .badge.Low {
+        background-color: #17a2b8;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Left Panel - Detection Form -->
+        <div class="col-md-6">\
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">SQL Injection Detection</h5>
+                </div>
+                <div class="card-body">
+                    <div id="detectionResult">
+                        {% if query %}
+                            <div class="mb-4">
+                                <h6>Query:</h6>
+                                <pre>{{ query }}</pre>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <h6>Result:</h6>
+                                <div class="alert {% if result.is_suspicious %}{% if result.severity == 'High' %}alert-danger{% elif result.severity == 'Medium' %}alert-warning{% else %}alert-info{% endif %}{% else %}alert-success{% endif %}">
+                                    <strong>Status:</strong> {% if result.is_suspicious %}Suspicious{% else %}Not Suspicious{% endif %}
+                                    <br>
+                                    <strong>Severity:</strong> {{ result.severity }}
+                                    <br>
+                                    <strong>Total Score:</strong> {{ result.total_score }}
+                                    <br>
+                                    <strong>Regex Score:</strong> {{ regex_score }}
+                                    <br>
+                                    <strong>ML Score:</strong> {{ ml_score }}
+                                </div>
+                            </div>
+
+                            {% if matched_patterns %}
+                            <div class="mb-4">
+                                <h6>Matched Patterns:</h6>
+                                <ul class="list-group">
+                                    {% for pattern in matched_patterns %}
+                                    <li class="list-group-item">{{ pattern }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+
+                            {% if suspicious_patterns %}
+                            <div class="mb-4">
+                                <h6>Suspicious Patterns:</h6>
+                                <ul class="list-group">
+                                    {% for pattern in suspicious_patterns %}
+                                    <li class="list-group-item">{{ pattern }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+
+                            {% if detection_methods %}
+                            <div class="mb-4">
+                                <h6>Detection Methods:</h6>
+                                <ul class="list-group">
+                                    {% for method in detection_methods %}
+                                    <li class="list-group-item">{{ method }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+
+                            {% if error %}
+                            <div class="alert alert-danger">
+                                {{ error }}
+                            </div>
+                            {% endif %}
+
+                            <form method="post" action="{% url 'sql_detection:report' %}" class="mt-4">
+                                {% csrf_token %}
+                                <input type="hidden" name="sql_query" value="{{ query }}">
+                                <input type="hidden" name="report_incident" value="1">
+                                <div class="mb-3">
+                                    <label for="incident_description" class="form-label">Incident Description</label>
+                                    <textarea class="form-control" id="incident_description" name="incident_description" rows="3" required></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="affected_systems" class="form-label">Affected Systems (comma-separated)</label>
+                                    <input type="text" class="form-control" id="affected_systems" name="affected_systems" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Report as Incident</button>
+                            </form>
+                        {% endif %}
+                        
+                        </div>
+                    </div>
+                    
+                    <form id="sqlDetectionForm" method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="sql_query" class="form-label">Enter SQL Query</label>
+                            <textarea class="form-control" id="sql_query" name="sql_query" rows="4" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Detect SQL Injection</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel - Log Analysis -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Log File Analysis</h5>
+                </div>
+                <div class="card-body">
+                    <form id="logAnalysisForm" method="post" action="{% url 'sql_detection:analyze' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="log_file" class="form-label">Upload Log File</label>
+                            <input type="file" class="form-control" id="log_file" name="log_file" accept=".log,.txt" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Analyze Log</button>
+                    </form>
+
+                    <!-- Analysis Results -->
+                    <div id="analysisResults" style="display: none; margin-top: 20px;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="card-title">Analysis Summary</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="metric-card">
+                                            <h6>Total Entries</h6>
+                                            <h2 id="totalEntries">0</h2>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="metric-card">
+                                            <h6>Suspicious Entries</h6>
+                                            <h2 id="suspiciousEntries">0</h2>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="metric-card">
+                                            <h6>Average Score</h6>
+                                            <h2 id="averageScore">0.00</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Suspicious Entries -->
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h6 class="card-title">Suspicious Entries</h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="suspiciousEntriesList">
+                                    <!-- Suspicious entries will be populated here -->
+                                </div>
+                                <button id="showMoreEntries" class="btn btn-outline-primary mt-3" style="display: none;">
+                                    Show More Entries
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Entry Template -->
+<script type="text/template" id="entryTemplate">
+    <div class="entry-card mb-3 p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="entry-header">
+                <span class="h6 mb-0">Query:</span>
+                <span class="query-text"></span>
+            </div>
+            <div class="entry-actions">
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="showDetails(this)">
+                    Details
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="reportEntry(this)">
+                    Report
+                </button>
+                <div class="report-status" style="display: none;">
+                    <span class="badge bg-secondary ms-2">Status: <span class="status-text"></span></span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-info update-btn" style="display: none;" onclick="updateReport(this)">
+                    Update Status
+                </button>
+            </div>
+        </div>
+        <div class="entry-details" style="display: none;">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="metric-card">
+                        <h6>Score</h6>
+                        <h2 class="score-value"></h2>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="metric-card">
+                        <h6>Severity</h6>
+                        <span class="severity-badge"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3">
+                <h6>Patterns:</h6>
+                <ul class="patterns-list"></ul>
+            </div>
+        </div>
+    </div>
+</script>
+
+<style>
+    .score-badge {
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        padding: 10px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .score-value {
+        font-weight: bold;
+        color: #dc3545;
+    }
+    
+    .severity-badge {
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        padding: 10px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .badge.High {
+        background-color: #dc3545;
+        color: white;
+    }
+    
+    .badge.Medium {
+        background-color: #ffc107;
+        color: black;
+    }
+    
+    .badge.Low {
+        background-color: #17a2b8;
+        color: white;
+    }
+    
+    .detection-methods {
+        margin-top: 10px;
+        padding: 8px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        font-size: 0.9em;
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    // Initialize Bootstrap tooltips and popovers
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+
+    var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'))
+    var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+        return new bootstrap.Popover(popoverTriggerEl)
+    })
+
+    // Single Query Detection
+    document.getElementById('sqlDetectionForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const query = document.getElementById('sql_query').value;
+        if (!query) {
+            alert('Please enter a SQL query');
+            return;
+        }
+
+        fetch("{% url 'sql_detection:detect' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: new FormData(this)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update the result display
+                document.getElementById('detectionResult').innerHTML = `
+                    <div class="mb-4">
+                        <h6>Query:</h6>
+                        <pre>${data.query}</pre>
+                    </div>
+                    <div class="mb-4">
+                        <h6>Result:</h6>
+                        <div class="alert ${data.is_suspicious ? 'alert-danger' : 'alert-success'}">
+                            <strong>Status:</strong> ${data.is_suspicious ? 'Suspicious' : 'Not Suspicious'}
+                            <br>
+                            <strong>Severity:</strong> ${data.severity}
+                            <br>
+                            <strong>Total Score:</strong> ${data.total_score}
+                            <br>
+                            <strong>Regex Score:</strong> ${data.regex_score}
+                            <br>
+                            <strong>ML Score:</strong> ${data.ml_score}
+                        </div>
+                    </div>
+                `;
+                // Show report form if suspicious
+                if (data.is_suspicious) {
+                    document.getElementById('reportForm').style.display = 'block';
+                }
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while processing the query');
+        });
+    });
+
+    // Log Analysis
+    document.getElementById('logAnalysisForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+
+        const url = "{% url 'sql_detection:analyze' %}";
+        fetch(url, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Show analysis results
+                document.getElementById('analysisResults').style.display = 'block';
+                document.getElementById('totalEntries').textContent = data.total_entries;
+                document.getElementById('suspiciousEntries').textContent = data.suspicious_entries;
+                document.getElementById('averageScore').textContent = data.average_score.toFixed(2);
+
+                // Populate suspicious entries
+                const entriesList = document.getElementById('suspiciousEntriesList');
+                entriesList.innerHTML = '';
+                data.suspicious_entries_list.forEach(entry => {
+                    const entryCard = document.createElement('div');
+                    entryCard.className = 'entry-card mb-3 p-3';
+                    entryCard.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="entry-header">
+                                <span class="h6 mb-0">Query:</span>
+                                <span class="query-text">${entry.query}</span>
+                            </div>
+                            <div class="entry-actions">
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="showDetails(this)">
+                                    Details
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="reportEntry(this)">
+                                    Report
+                                </button>
+                            </div>
+                        </div>
+                        <div class="entry-details" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="metric-card">
+                                        <h6>Score</h6>
+                                        <h2 class="score-value">${entry.total_score}</h2>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="metric-card">
+                                        <h6>Severity</h6>
+                                        <span class="severity-badge">${entry.severity}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="report-status mt-3" style="display: none;">
+                            <div class="alert alert-info">
+                                <h6>Report Status:</h6>
+                                <p class="status-text"></p>
+                                <button onclick="updateReport(this)" class="btn btn-sm btn-outline-success update-btn">
+                                    Update Status
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    entriesList.appendChild(entryCard);
+                });
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while analyzing the log file');
+        });
+    });
+
+    // Report Entry
+    function reportEntry(button) {
+        const entryCard = button.closest('.entry-card');
+        const query = entryCard.querySelector('.query-text').textContent;
+        
+        // Create and show modal
+        const modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.id = 'reportModal';
+        modal.innerHTML = `
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Report Suspicious Entry</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="reportForm" style="display: none;">
+                            <div class="mb-3">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" name="incident_description" rows="3" required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Affected Systems</label>
+                                <input type="text" class="form-control" name="affected_systems" required>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" onclick="submitReport('${query}')">Submit Report</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        const bsModal = new bootstrap.Modal(modal);
+        bsModal.show();
+    }
+
+    // Submit Report
+    function submitReport(query) {
+        const form = document.getElementById('reportForm');
+        const formData = new FormData();
+        formData.append('query', query);
+        formData.append('incident_description', form.incident_description.value);
+        formData.append('affected_systems', form.affected_systems.value);
+
+        fetch("{% url 'sql_detection:report' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const entryCard = document.querySelector('.entry-card .update-btn').closest('.entry-card');
+                const reportStatus = entryCard.querySelector('.report-status');
+                const statusText = reportStatus.querySelector('.status-text');
+                statusText.textContent = 'Reported';
+                reportStatus.style.display = 'block';
+                alert('Report submitted successfully!');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('reportModal'));
+                modal.hide();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error submitting report');
+        });
+    }
+
+    // Show Details
+    function showDetails(button) {
+        const entryCard = button.closest('.entry-card');
+        const details = entryCard.querySelector('.entry-details');
+        details.style.display = details.style.display === 'block' ? 'none' : 'block';
+    }
+
+    // Function to update report status
+    function updateReport(button) {
+        const entryCard = button.closest('.entry-card');
+        const query = entryCard.querySelector('.query-text').textContent;
+        const score = entryCard.querySelector('.score-value').textContent;
+        const severity = entryCard.querySelector('.severity-badge').textContent;
+        
+        // Create and show modal with update form
+        const modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.id = 'updateModal';
+        modal.innerHTML = `
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Update Incident Status</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="updateForm">
+                            <input type="hidden" name="report_id" value="">
+                            <div class="mb-3">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" name="status" required>
+                                    <option value="IN_PROGRESS">In Progress</option>
+                                    <option value="RESOLVED">Resolved</option>
+                                    <option value="FALSE_POSITIVE">False Positive</option>
+                                    <option value="IGNORED">Ignored</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Assigned To</label>
+                                <select class="form-select" name="assigned_to" required>
+                                    <option value="">Select User</option>
+                                    {% for user in users %}
+                                    <option value="{{ user.id }}">{{ user.username }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Mitigation Steps</label>
+                                <textarea class="form-control" name="mitigation_steps" rows="3"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Prevention Measures</label>
+                                <textarea class="form-control" name="prevention_measures" rows="3"></textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" onclick="submitUpdate()">Update Status</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        const bsModal = new bootstrap.Modal(modal);
+        bsModal.show();
+    }
+
+    // Function to submit update
+    function submitUpdate() {
+        const form = document.getElementById('updateForm');
+        const entryCard = document.querySelector('.entry-card .update-btn').closest('.entry-card');
+        const reportId = entryCard.dataset.reportId;
+        form.report_id.value = reportId;
+        
+        fetch("{% url 'sql_detection:update_status' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                report_id: reportId,
+                status: form.status.value,
+                assigned_to: form.assigned_to.value,
+                mitigation_steps: form.mitigation_steps.value,
+                prevention_measures: form.prevention_measures.value
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const statusText = entryCard.querySelector('.status-text');
+                statusText.textContent = form.status.value;
+                const modal = bootstrap.Modal.getInstance(document.getElementById('updateModal'));
+                modal.hide();
+                alert('Status updated successfully!');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating status');
+        });
+    }
+
+    // Function to populate suspicious entries
+    function populateSuspiciousEntries() {
+        const container = document.getElementById('suspiciousEntriesList');
+        container.innerHTML = '';
+    
+    .score-value {
+        font-weight: bold;
+        color: #dc3545;
+    }
+    
+    .severity-badge {
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        padding: 10px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .badge.High {
+        background-color: #dc3545;
+        color: white;
+    }
+    
+    .badge.Medium {
+        background-color: #ffc107;
+        color: black;
+    }
+    
+    .badge.Low {
+        background-color: #17a2b8;
+        color: white;
+    }
+    
+    .detection-methods {
+        margin-top: 10px;
+        padding: 8px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        font-size: 0.9em;
+    }
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentPage = 1;
+    const entriesPerPage = 3;
+    let allSuspiciousEntries = [];
+    let analysisResults = null;
+
+    function formatSeverity(severity) {
+        const badgeClasses = {
+            'Low': 'badge-success',
+            'Medium': 'badge-warning',
+            'High': 'badge-danger'
+        };
+        return `<span class="badge ${badgeClasses[severity]}">${severity}</span>`;
+    }
+
+    function formatScore(score) {
+        const scoreClasses = {
+            'Low': 'text-success',
+            'Medium': 'text-warning',
+            'High': 'text-danger'
+        };
+        const scoreText = score < 30 ? 'Low' : (score < 70 ? 'Medium' : 'High');
+        return `<span class="${scoreClasses[scoreText]}">${score}</span>`;
+    }
+
+    function showDetails(button) {
+        const entryCard = button.closest('.entry-card');
+        const details = entryCard.querySelector('.entry-details');
+        const updateBtn = entryCard.querySelector('.update-btn');
+        details.style.display = details.style.display === 'block' ? 'none' : 'block';
+        updateBtn.style.display = details.style.display === 'block' ? 'inline-block' : 'none';
+    }
+
+    function reportEntry(button) {
+        const entryCard = button.closest('.entry-card');
+        const queryText = entryCard.querySelector('.query-text').textContent;
+        const score = entryCard.querySelector('.score-value').textContent;
+        const severity = entryCard.querySelector('.severity-badge').textContent;
+        
+        // Create and show modal with report form
+        const modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.id = 'reportModal';
+        modal.innerHTML = `
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Report Suspicious Entry</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="reportForm">
+                            <div class="mb-3">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" name="incident_description" rows="3" required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Affected Systems</label>
+                                <input type="text" class="form-control" name="affected_systems" placeholder="Enter affected systems (comma-separated)" required>
+                            </div>
+                            <input type="hidden" name="query" value="${queryText}">
+                            <input type="hidden" name="total_score" value="${score}">
+                            <input type="hidden" name="severity" value="${severity}">
+                            <input type="hidden" name="is_suspicious" value="true">
+                            <input type="hidden" name="report_type" value="log_analysis">
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" onclick="submitReport()">Submit Report</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        const bsModal = new bootstrap.Modal(modal);
+        bsModal.show();
+    }
+
+    function submitReport(query) {
+        const form = document.getElementById('reportForm');
+        const formData = new FormData();
+        formData.append('query', query);
+        formData.append('incident_description', form.incident_description.value);
+        formData.append('affected_systems', form.affected_systems.value);
+        formData.append('report_type', 'log_analysis');
+
+        fetch("{% url 'sql_detection:report' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const entryCard = document.querySelector('.entry-card .update-btn').closest('.entry-card');
+                const reportStatus = entryCard.querySelector('.report-status');
+                const statusText = reportStatus.querySelector('.status-text');
+                statusText.textContent = 'Reported';
+                alert('Report submitted successfully!');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error submitting report');
+        });
+    }
+
+    function updateReport(button) {
+        const entryCard = button.closest('.entry-card');
+        const queryText = entryCard.querySelector('.query-text').textContent;
+        const score = entryCard.querySelector('.score-value').textContent;
+        const severity = entryCard.querySelector('.severity-badge').textContent;
+        
+        // Create and show modal with update form
+        const modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.id = 'updateModal';
+        modal.innerHTML = `
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Update Incident Status</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="updateForm">
+                            <input type="hidden" name="report_id" value="">
+                            <div class="mb-3">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" name="status" required>
+                                    <option value="IN_PROGRESS">In Progress</option>
+                                    <option value="RESOLVED">Resolved</option>
+                                    <option value="FALSE_POSITIVE">False Positive</option>
+                                    <option value="IGNORED">Ignored</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Assigned To</label>
+                                <select class="form-select" name="assigned_to" required>
+                                    <option value="">Select User</option>
+                                    {% for user in users %}
+                                    <option value="{{ user.id }}">{{ user.username }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Mitigation Steps</label>
+                                <textarea class="form-control" name="mitigation_steps" rows="3"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Prevention Measures</label>
+                                <textarea class="form-control" name="prevention_measures" rows="3"></textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" onclick="submitUpdate()">Update Status</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        const bsModal = new bootstrap.Modal(modal);
+        bsModal.show();
+    }
+
+    function submitUpdate() {
+        const form = document.getElementById('updateForm');
+        const entryCard = document.querySelector('.entry-card .update-btn').closest('.entry-card');
+        const reportId = entryCard.dataset.reportId;
+        form.report_id.value = reportId;
+        
+        fetch("{% url 'sql_detection:update_status' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Status updated successfully!');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('updateModal'));
+                modal.hide();
+                // Refresh the entries list to show updated status
+                populateSuspiciousEntries();
+            } else {
+                alert('Error updating status: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating status');
+        });
+    }
+
+    function populateSuspiciousEntries() {
+        const container = document.getElementById('suspiciousEntriesList');
+        container.innerHTML = '';
+        
+        const entriesToShow = allSuspiciousEntries.slice((currentPage - 1) * entriesPerPage, currentPage * entriesPerPage);
+        
+        entriesToShow.forEach(entry => {
+            const template = document.getElementById('entryTemplate').innerHTML;
+            const element = document.createElement('div');
+            element.innerHTML = template;
+            
+            const entryCard = element.firstElementChild;
+            entryCard.querySelector('.query-text').textContent = entry.query;
+            entryCard.querySelector('.score-value').textContent = entry.total_score;
+            entryCard.querySelector('.severity-badge').textContent = entry.severity;
+            entryCard.querySelector('.severity-badge').className = `severity-badge ${formatSeverity(entry.severity)}`;
+            
+            // If this entry has a report status, show it
+            if (entry.status) {
+                const statusDiv = entryCard.querySelector('.report-status');
+                statusDiv.style.display = 'block';
+                statusDiv.querySelector('.status-text').textContent = entry.status;
+                
+                // Show update button
+                entryCard.querySelector('.update-btn').style.display = 'block';
+            }
+            
+            container.appendChild(entryCard);
+        });
+        
+        document.getElementById('showMoreEntries').style.display = currentPage * entriesPerPage < allSuspiciousEntries.length ? 'block' : 'none';
+    }
+
+    function showMoreEntries() {
+        currentPage++;
+        populateSuspiciousEntries();
+    }
+
+

@@ -1,0 +1,157 @@
+.sidebar {
+  min-width: $sidebar-width;
+  max-width: $sidebar-width;
+  transition: $sidebar-transition;
+  direction: ltr;
+  background: #16a34a; // ADWAR green
+}
+
+.sidebar-content {
+  transition: $sidebar-transition;
+  display: flex;
+  height: 100vh;
+  flex-direction: column;
+  background: #16a34a; // ADWAR green
+}
+
+.sidebar-nav {
+  padding-left: 0;
+  margin-bottom: 0;
+  list-style: none;
+  flex-grow: 1;
+}
+
+// Sidebar links
+.sidebar-link,
+a.sidebar-link {
+  display: block;
+  padding: 1.25rem 1.5rem;
+  margin: 0.25rem 0;
+  font-weight: 400;
+  transition: background .1s ease-in-out;
+  position: relative;
+  text-decoration: none;
+  cursor: pointer;
+  border-left-style: solid;
+  border-left-width: 3px;
+  color: #ffffff;
+  background: transparent;
+  border-left-color: transparent;
+  border-radius: 0.5rem;
+
+  i,
+  svg {
+    margin-right: .75rem;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.03);
+    border-left-color: #15803d; // ADWAR green hover
+  }
+
+  &.active {
+    background: rgba(0, 0, 0, 0.05);
+    border-left-color: #15803d; // ADWAR green hover
+  }
+}
+
+.sidebar-link:focus {
+  outline: 0;
+}
+
+.sidebar-link:hover {
+  color: #ffffff;
+  background: rgba(0, 0, 0, 0.03);
+  border-left-color: #15803d; // ADWAR green hover
+
+  i,
+  svg {
+    color: rgba(255, 255, 255, 0.75);
+  }
+}
+
+.sidebar-item.active > .sidebar-link,
+.sidebar-item.active .sidebar-link:hover {
+  color: #ffffff;
+  background: rgba(0, 0, 0, 0.05);
+  border-left-color: #15803d; // ADWAR green hover
+
+  i,
+  svg {
+    color: rgba(255, 255, 255, 0.75);
+  }
+}
+
+// Sidebar brand
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  padding: 1.5rem;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: #ffffff;
+  background: #16a34a; // ADWAR green
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+  &:hover {
+    background: #15803d; // ADWAR green hover
+  }
+}
+
+// Toggle states
+.sidebar-toggle {
+  cursor: pointer;
+  width: 26px;
+  height: 26px;
+  display: flex;
+}
+
+.sidebar {
+  &.collapsed {
+    margin-left: -$sidebar-width;
+  }
+
+  // Workaround for IE bug, more info:
+  // https://stackoverflow.com/a/25850649
+  @media (min-width: 1px) and (max-width: #{map-get($grid-breakpoints, 'lg') - .02px}) {
+
+    // Sidebar default state (on mobile)
+    margin-left: -$sidebar-width;
+
+    // Sidebar collapsed state (on mobile)
+    &.collapsed {
+      margin-left: 0;
+    }
+  }
+}
+
+.sidebar-toggle {
+  margin-right: $spacer;
+}
+
+// Sidebar header
+.sidebar-header {
+  background: transparent;
+  padding: $sidebar-header-padding;
+  font-size: $sidebar-header-font-size;
+  color: $sidebar-header-color;
+}
+
+// Badge
+.sidebar-badge {
+  position: absolute;
+  right: 15px;
+  top: 14px;
+  z-index: 1;
+}
+
+// Sidebar bottom
+.sidebar-cta-content {
+  padding: $sidebar-cta-padding;
+  margin: $sidebar-cta-margin;
+  border-radius: $sidebar-cta-border-radius;
+
+  background: $sidebar-cta-bg;
+  color: $sidebar-cta-color;
+}

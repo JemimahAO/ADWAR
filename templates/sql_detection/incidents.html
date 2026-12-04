@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SQL Injection Incidents{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h3 mb-3">SQL Injection Incidents</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Query</th>
+                                    <th>Severity</th>
+                                    <th>Status</th>
+                                    <th>Reported By</th>
+                                    <th>Reported At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for incident in incidents %}
+                                <tr>
+                                    <td>{{ incident.id }}</td>
+                                    <td>
+                                        <pre class="mb-0">{{ incident.query }}</pre>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if incident.severity == 'HIGH' %}bg-danger{% elif incident.severity == 'MEDIUM' %}bg-warning{% else %}bg-info{% endif %}">
+                                            {{ incident.severity }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if incident.status == 'RESOLVED' %}bg-success{% elif incident.status == 'IN_PROGRESS' %}bg-primary{% elif incident.status == 'FALSE_POSITIVE' %}bg-info{% else %}bg-secondary{% endif %}">
+                                            {{ incident.status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ incident.reported_by.username }}</td>
+                                    <td>{{ incident.created_at|date:"Y-m-d H:i" }}</td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="showDetails('{{ incident.id }}')">
+                                                Details
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-info" onclick="updateStatus('{{ incident.id }}')">
+                                                Update Status
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center">No incidents found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    function showDetails(incidentId) {
+        // Create modal
+        const modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.id = 'detailsModal';
+        modal.innerHTML = `
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Incident Details</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-subtitle mb-2 text-muted">Basic Information</h6>
+                                        <div class="mb-3">
+                                            <strong>Query:</strong>
+                                            <pre class="mt-2">{{ incident.query }}</pre>
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>Severity:</strong>
+                                            <span class="badge {% if incident.severity == 'HIGH' %}bg-danger{% elif incident.severity == 'MEDIUM' %}bg-warning{% else %}bg-info{% endif %}">
+                                                {{ incident.severity }}
+                                            </span>
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>Status:</strong>
+                                            <span class="badge {% if incident.status == 'RESOLVED' %}bg-success{% elif incident.status == 'IN_PROGRESS' %}bg-primary{% elif incident.status == 'FALSE_POSITIVE' %}bg-info{% else %}bg-secondary{% endif %}">
+                                                {{ incident.status }}
+                                            </span>
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>Reported By:</strong> {{ incident.reported_by.username }}
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>Reported At:</strong> {{ incident.created_at|date:"Y-m-d H:i" }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-subtitle mb-2 text-muted">Incident Details</h6>
+                                        <div class="mb-3">
+                                            <strong>Description:</strong>
+                                            <p class="mt-2">{{ incident.incident_description }}</p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>Affected Systems:</strong>
+                                            <p class="mt-2">{{ incident.affected_systems }}</p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>Mitigation Steps:</strong>
+                                            <p class="mt-2">{{ incident.mitigation_steps }}</p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>Prevention Measures:</strong>
+                                            <p class="mt-2">{{ incident.prevention_measures }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        const bsModal = new bootstrap.Modal(modal);
+        bsModal.show();
+    }
+
+    function updateStatus(incidentId) {
+        // Create modal
+        const modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.id = 'updateModal';
+        modal.innerHTML = `
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Update Incident Status</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="updateForm">
+                            <input type="hidden" name="incident_id" value="{{ incident.id }}">
+                            <div class="mb-3">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" name="status" required>
+                                    <option value="IN_PROGRESS" {% if incident.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                                    <option value="RESOLVED" {% if incident.status == 'RESOLVED' %}selected{% endif %}>Resolved</option>
+                                    <option value="FALSE_POSITIVE" {% if incident.status == 'FALSE_POSITIVE' %}selected{% endif %}>False Positive</option>
+                                    <option value="IGNORED" {% if incident.status == 'IGNORED' %}selected{% endif %}>Ignored</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Assigned To</label>
+                                <select class="form-select" name="assigned_to" required>
+                                    <option value="">Select User</option>
+                                    {% for user in users %}
+                                    <option value="{{ user.id }}" {% if incident.assigned_to_id == user.id %}selected{% endif %}>
+                                        {{ user.username }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Mitigation Steps</label>
+                                <textarea class="form-control" name="mitigation_steps" rows="3">{{ incident.mitigation_steps }}</textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Prevention Measures</label>
+                                <textarea class="form-control" name="prevention_measures" rows="3">{{ incident.prevention_measures }}</textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" onclick="submitUpdate()">Update Status</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        const bsModal = new bootstrap.Modal(modal);
+        bsModal.show();
+    }
+
+    function submitUpdate() {
+        const form = document.getElementById('updateForm');
+        const formData = new FormData(form);
+        
+        fetch("{% url 'sql_detection:update_status' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Refresh the page to show updated status
+                location.reload();
+            } else {
+                alert('Error updating status: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating status');
+        });
+    }
+</script>
+{% endblock %}
+{% endblock %}

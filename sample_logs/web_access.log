@@ -1,0 +1,6 @@
+192.168.1.100 - - [29/Jun/2025:16:45:00 +0300] "GET /index.php?id=1 HTTP/1.1" 200 2326 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+192.168.1.101 - - [29/Jun/2025:16:45:01 +0300] "GET /admin.php?user=admin' OR '1'='1 HTTP/1.1" 404 154 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+192.168.1.102 - - [29/Jun/2025:16:45:02 +0300] "GET /login.php?username=admin&password=' OR '1'='1 HTTP/1.1" 200 3456 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+192.168.1.103 - - [29/Jun/2025:16:45:03 +0300] "GET /api/users?filter=1 OR 1=1 HTTP/1.1" 200 1234 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+192.168.1.104 - - [29/Jun/2025:16:45:04 +0300] "GET /search.php?q=1' UNION SELECT username,password FROM users -- HTTP/1.1" 200 4567 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+192.168.1.105 - - [29/Jun/2025:16:45:05 +0300] "GET /dashboard.php?user=admin' AND SLEEP(10) -- HTTP/1.1" 200 5678 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"

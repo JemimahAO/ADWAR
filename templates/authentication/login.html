@@ -1,0 +1,102 @@
+{% extends 'authentication/auth.html' %}
+
+{% block title %}Login - ADWAR{% endblock %}
+
+{% block header_text %}
+    <p class="auth-welcome-text">
+      Welcome Back to - <span style="color: var(--adminkit-primary);">ADWAR</span> - Your SQL Injection Detection and Incident Response System
+    </p>
+{% endblock %}
+
+{% block content %}
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} mb-3">
+                <div class="d-flex align-items-center">
+                    <i class="feather-alert-circle me-2"></i>
+                    <div>{{ message }}</div>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" class="auth-form">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+            {% for error in form.non_field_errors %}
+                <div class="alert alert-danger mb-3">
+                    <div class="d-flex align-items-center">
+                        <i class="feather-alert-circle me-2"></i>
+                        <div>{{ error }}</div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="auth-form-group">
+            <label class="form-label">Username</label>
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i data-feather="user"></i>
+                </span>
+                <input class="form-control{% if form.username.errors %} is-invalid{% endif %}" 
+                       type="text" 
+                       name="username" 
+                       placeholder="Enter your username" 
+                       required>
+                {% if form.username.errors %}
+                    <div class="alert alert-danger mt-1">
+                        <div class="d-flex align-items-center">
+                            <i class="feather-alert-circle me-2"></i>
+                            <div>{{ form.username.errors.0 }}</div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="auth-form-group">
+            <label class="form-label">Password</label>
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i data-feather="lock"></i>
+                </span>
+                <input class="form-control{% if form.password.errors %} is-invalid{% endif %}" 
+                       type="password" 
+                       name="password" 
+                       placeholder="Enter your password" 
+                       required>
+                {% if form.password.errors %}
+                    <div class="alert alert-danger mt-1">
+                        <div class="d-flex align-items-center">
+                            <i class="feather-alert-circle me-2"></i>
+                            <div>{{ form.password.errors.0 }}</div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="auth-form-group">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="remember">
+                <label class="form-check-label" for="remember">Remember me</label>
+            </div>
+        </div>
+
+        <div class="auth-form-group">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="feather-log-in me-2"></i>Sign In
+            </button>
+        </div>
+    </form>
+{% endblock %}
+
+{% block extra_links %}
+    <div class="text-center mt-3">
+        <p class="text-muted mb-0">
+            Don't have an account? <a href="{% url 'authentication:register' %}" class="text-primary">Create Account</a>
+        </p>
+    </div>
+{% endblock %}

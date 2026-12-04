@@ -1,0 +1,340 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - ADWAR{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Severity Chart
+    const severityCtx = document.getElementById('severityChart').getContext('2d');
+    new Chart(severityCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ severity_data.labels|safe }},
+            datasets: [{
+                data: {{ severity_data.values|safe }},
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'],
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Severity Distribution'
+                }
+            }
+        }
+    });
+
+    // Detection Methods Chart
+    const detectionCtx = document.getElementById('detectionChart').getContext('2d');
+    new Chart(detectionCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ detection_data.labels|safe }},
+            datasets: [{
+                label: 'Detection Methods',
+                data: {{ detection_data.values|safe }},
+                backgroundColor: ['#36A2EB', '#FF6384', '#4BC0C0', '#FFCE56', '#9966FF'],
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Detection Methods'
+                },
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Number of Occurrences'
+                    }
+                },
+                x: {
+                    ticks: {
+                        autoSkip: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Log Types Chart
+    const logTypeCtx = document.getElementById('logTypeChart').getContext('2d');
+    new Chart(logTypeCtx, {
+        type: 'pie',
+        data: {
+            labels: {{ log_type_data.labels|safe }},
+            datasets: [{
+                data: {{ log_type_data.values|safe }},
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'],
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Log Types'
+                }
+            }
+        }
+    });
+
+    // Status Chart
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    new Chart(statusCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ status_data.labels|safe }},
+            datasets: [{
+                label: 'Incidents',
+                data: {{ status_data.values|safe }},
+                backgroundColor: ['#36A2EB', '#FF6384', '#4BC0C0', '#FFCE56', '#9966FF'],
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Incident Status'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Top Patterns Chart with Multiple Metrics
+    const patternsCtx = document.getElementById('patternsChart').getContext('2d');
+    new Chart(patternsCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ top_patterns_data.labels|safe }},
+            datasets: [
+                {
+                    label: 'Occurrences',
+                    data: {{ top_patterns_data.values|safe }},
+                    backgroundColor: '#36A2EB',
+                    yAxisID: 'occurrences'
+                },
+                {
+                    label: 'Average Severity',
+                    data: {{ top_patterns_data.avg_severities|safe }},
+                    backgroundColor: '#FF6384',
+                    yAxisID: 'severity'
+                },
+                {
+                    label: 'Average Score',
+                    data: {{ top_patterns_data.avg_scores|safe }},
+                    backgroundColor: '#4BC0C0',
+                    yAxisID: 'score'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Top 5 Suspicious Patterns'
+                },
+                legend: {
+                    position: 'bottom'
+                }
+            },
+            scales: {
+                occurrences: {
+                    type: 'linear',
+                    position: 'left',
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Occurrences'
+                    }
+                },
+                severity: {
+                    type: 'linear',
+                    position: 'right',
+                    beginAtZero: true,
+                    max: 5,
+                    title: {
+                        display: true,
+                        text: 'Average Severity'
+                    }
+                },
+                score: {
+                    type: 'linear',
+                    position: 'right',
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Average Score'
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
+
+{% block content %}
+    <div class="container-fluid p-0">
+        <h1 class="h3 mb-3"><strong>Analytics</strong> Dashboard</h1>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-primary shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                    Total Entries
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_entries }}</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-database fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-warning shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                    Suspicious Entries
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">{{ suspicious_entries }}</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-exclamation-circle fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-success shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                    Reported Incidents
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">{{ reported_entries }}</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-flag fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-info shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                    Average Score
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">{{ average_score }}</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-calculator fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="row mb-4">
+            <!-- Severity Distribution -->
+            <div class="col-xl-6 mb-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Severity Distribution</h6>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="severityChart" style="max-height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detection Methods -->
+            <div class="col-xl-6 mb-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Detection Methods</h6>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="detectionChart" style="max-height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <!-- Log Types -->
+            <div class="col-xl-6 mb-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Log Types</h6>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="logTypeChart" style="max-height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Incident Status -->
+            <div class="col-xl-6 mb-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Incident Status</h6>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="statusChart" style="max-height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Patterns -->
+        <div class="row mb-4">
+            <div class="col-xl-12 mb-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Top Suspicious Patterns</h6>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="patternsChart" style="max-height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
