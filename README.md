@@ -1,5 +1,7 @@
 # ADWAR — SQL Injection Detection & Incident Response System
 
+**Live demo:** https://adwar-woad.vercel.app
+
 ADWAR is a web-based security tool built with Django that detects SQL injection
 attempts using a hybrid approach: regular-expression pattern matching combined
 with a machine-learning classifier (TF-IDF features + Random Forest). It also
