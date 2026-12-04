@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "storages",
     "authentication",
     "sql_detection",
     "incident_response",
@@ -165,6 +166,30 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
+
+# Object storage (Neon Object Storage / any S3-compatible endpoint).
+# Activated when AWS_ENDPOINT_URL_S3 is present in the environment
+# (`neon env pull` writes it locally; set it in Vercel env vars for prod).
+if os.environ.get("AWS_ENDPOINT_URL_S3") or os.environ.get("AWS_S3_ENDPOINT_URL"):
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+    }
+    AWS_STORAGE_BUCKET_NAME = os.environ.get("AWS_S3_BUCKET_NAME", "adwar-media")
+    _s3_endpoint = (
+        os.environ.get("AWS_ENDPOINT_URL_S3")
+        or os.environ.get("AWS_S3_ENDPOINT_URL")
+    )
+    AWS_S3_ENDPOINT_URL = _s3_endpoint
+    AWS_S3_REGION_NAME = os.environ.get("AWS_REGION", "us-east-1")
+    # Neon Object Storage requires path-style addressing.
+    AWS_S3_ADDRESSING_STYLE = "path"
+    # The bucket is public_read: objects are served at plain HTTPS URLs
+    # (https://<endpoint>/<bucket>/<key>), no signing required for reads.
+    AWS_S3_QUERYSTRING_AUTH = False
+    AWS_S3_CUSTOM_DOMAIN = (
+        f"{_s3_endpoint.split('://', 1)[-1]}/{AWS_STORAGE_BUCKET_NAME}"
+    )
+    AWS_DEFAULT_ACL = None
 
 # Media settings for profile pictures
 MEDIA_URL = '/media/'

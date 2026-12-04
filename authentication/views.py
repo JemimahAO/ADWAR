@@ -102,17 +102,20 @@ def profile_view(request):
             avatar = request.FILES.get('avatar')
             if avatar:
                 try:
-                    # Create avatars directory if it doesn't exist
-                    avatar_dir = os.path.join(settings.MEDIA_ROOT, 'avatars')
-                    os.makedirs(avatar_dir, exist_ok=True)
+                    # Local filesystem storage needs the directory; object storage does not
+                    try:
+                        avatar_dir = os.path.join(settings.MEDIA_ROOT, 'avatars')
+                        os.makedirs(avatar_dir, exist_ok=True)
+                    except OSError:
+                        pass
                     
                     # Generate a unique filename using timestamp
                     timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
                     filename = f'{request.user.username}_{timestamp}_{avatar.name}'
                     avatar_path = os.path.join('avatars', filename)
                     
-                    # Delete old avatar if it exists
-                    if profile.avatar:
+                    # Delete old avatar if it exists (keep the shared default)
+                    if profile.avatar and profile.avatar.name != 'avatars/default-avatar.jpg':
                         try:
                             profile.avatar.delete(save=False)
                         except Exception as e:

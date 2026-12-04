@@ -1,139 +1,193 @@
-# ADWAR — SQL Injection Detection & Incident Response System
+# ADWAR — SQL Injection Detection & Incident Response
+
+[![Deploy with Vercel](https://img.shields.io/badge/Deploy%20with-Vercel-black?logo=vercel)](https://adwar-woad.vercel.app)
+[![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django)](https://www.djangoproject.com/)
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python)](https://www.python.org/)
+
+ADWAR is a web-based database security platform that detects SQL injection
+attempts in queries and log files using a hybrid detection engine:
+regular-expression pattern matching combined with a supervised
+machine-learning classifier (character n-gram TF-IDF features + Random
+Forest). Detected incidents can be reported, tracked, and reviewed on a
+dashboard.
 
 **Live demo:** https://adwar-woad.vercel.app
 
-ADWAR is a web-based security tool built with Django that detects SQL injection
-attempts using a hybrid approach: regular-expression pattern matching combined
-with a machine-learning classifier (TF-IDF features + Random Forest). It also
-provides log-file analysis, incident reporting and tracking, and a dashboard
-with detection statistics.
-
 ## Features
 
-- **User authentication** — register, login, profile pages with avatar upload
-- **Single-query detection** — paste a SQL query and get a severity score,
-  matched patterns, and ML/regex contribution breakdown
-- **Log file analysis** — upload a log file (`mysql_slow.log`, web access logs,
-  etc.) and scan every line for injection patterns
-- **Incident management** — report suspicious detections as incidents and
-  track their status
-- **Dashboard** — statistics and recent detections overview
-- **ML detection** — pre-trained scikit-learn pipeline stored in
-  `sql_detection/models/` (regex fallback if the model files are missing)
+- **Hybrid SQL injection detection** — regex signatures for known injection
+  patterns plus an ML model that scores queries by learned character
+  n-grams; results report severity, matched patterns, and per-method scores
+- **Single-query analysis** — interactive detection console with optional
+  one-click incident reporting
+- **Batch log analysis** — upload log files (MySQL slow logs, web access
+  logs, generic text) and scan every line; the analyzer auto-detects the log
+  format
+- **Incident management** — report suspicious findings, assign severity and
+  affected systems, and track status through the incident workflow
+- **Dashboard** — aggregate detection statistics and recent activity
+- **User accounts** — registration, login, and profiles with avatar upload
 
 ## Tech stack
 
-- Python 3.10+, Django 5.2
-- scikit-learn, numpy, scipy (ML detection)
-- SQLite locally / PostgreSQL via `DATABASE_URL` (e.g. Neon)
-- WhiteNoise for static files in production
-- Bootstrap-based AdminKit theme
+| Layer     | Technology                                                        |
+| --------- | ----------------------------------------------------------------- |
+| Backend   | Django 5.2 (Python 3.10+)                                         |
+| ML        | scikit-learn — TF-IDF vectorizer, StandardScaler, RandomForest    |
+| Database  | PostgreSQL (Neon / Lakebase) via `dj-database-url`; SQLite fallback |
+| Storage   | S3-compatible object storage (Neon Object Storage) via django-storages |
+| Frontend  | Django templates, Bootstrap 5 (AdminKit theme), vanilla JS        |
+| Hosting   | Vercel serverless (WSGI/ASGI), WhiteNoise static assets           |
 
 ## Project structure
 
 ```
-adwar_project/        Django project settings & URLs
-authentication/       Login, register, profile (avatar upload)
-sql_detection/        Detection engine, views, ML utils & models
-dashboard/            Stats dashboard
-incident_response/    Incident list views
-templates/            Project-wide templates
-static/               Static assets (AdminKit theme)
-media/                User uploads (avatars, analyzed logs) - gitignored
-sample_logs/          Sample log files for testing
+adwar_project/          Django project configuration (settings, URLs, WSGI/ASGI)
+authentication/         Registration, login, profile & avatar handling
+dashboard/              Detection statistics dashboard
+incident_response/      Incident listing views
+sql_detection/          Detection engine, views, ML utilities, models
+  models/               Trained model artifacts (vectorizer/scaler/model .pkl)
+  management/commands/  train_model, init_patterns management commands
+templates/              Project-wide templates
+static/                 Static assets (AdminKit theme, custom CSS)
+sample_logs/            Sample log files for testing the analyzer
+media/                  Local media root (gitignored; object storage in prod)
 ```
 
-## Local development
+## Getting started
+
+### Prerequisites
+
+- Python 3.10+
+- pip
+
+### Installation
 
 ```bash
 python -m venv venv
-# Windows: venv\Scripts\activate   |   Linux/macOS: source venv/bin/activate
+# Windows:  venv\Scripts\activate
+# Linux/macOS: source venv/bin/activate
+
 pip install -r requirements.txt
+cp .env.example .env
+```
 
-cp .env.example .env   # then edit SECRET_KEY / DEBUG if needed
+Edit `.env` and set `SECRET_KEY` to a long random string.
 
+### Database setup
+
+By default the app uses SQLite (`db.sqlite3`). To use PostgreSQL instead,
+set `DATABASE_URL` in `.env`:
+
+```
+DATABASE_URL=postgres://user:password@host:5432/dbname
+```
+
+Apply migrations and create an admin account:
+
+```bash
 python manage.py migrate
 python manage.py createsuperuser
+```
+
+### Run the development server
+
+```bash
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/ — register an account or log in, then use
-**SQL Detection** to analyze queries and **Log Analysis** to scan files.
+The app is available at http://127.0.0.1:8000/ — register an account or log in
+to access the detection console. Sample logs for the analyzer are in
+`sample_logs/`.
 
-Sample log files are in `sample_logs/`.
+## Configuration
 
-### Configuration (`.env`)
+All configuration is environment-driven (see `.env.example`):
 
-| Variable         | Purpose                                            |
-| ---------------- | -------------------------------------------------- |
-| `SECRET_KEY`     | Django secret key (required in production)         |
-| `DEBUG`          | `True`/`False` — keep `False` in production         |
-| `ALLOWED_HOSTS`  | Comma-separated hostnames                          |
-| `DATABASE_URL`   | Optional Postgres URL; SQLite is used when unset   |
+| Variable           | Description                                             | Default                    |
+| ------------------ | ------------------------------------------------------- | -------------------------- |
+| `SECRET_KEY`       | Django secret key — required in production              | insecure dev fallback      |
+| `DEBUG`            | Debug mode                                              | `False`                    |
+| `ALLOWED_HOSTS`    | Comma-separated allowed hostnames                       | `localhost,127.0.0.1`      |
+| `DATABASE_URL`     | PostgreSQL connection string (SQLite when unset)        | —                          |
+| `AWS_ENDPOINT_URL_S3` | S3-compatible endpoint; enables object storage       | unset (local filesystem)   |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_REGION` / `AWS_S3_BUCKET_NAME` | Object storage credentials | —            |
 
-## ML model
+On Vercel, `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL` are added to
+`ALLOWED_HOSTS` automatically.
 
-The detector loads `vectorizer.pkl`, `scaler.pkl` and `model.pkl` from
-`sql_detection/models/`. These files are committed to the repo so the app works
-out of the box.
+## Media storage
 
-To retrain from logged detections:
+User uploads (avatars, analyzed log files) are stored via `django-storages`:
+
+- **Local development** — files are written to `media/` on disk.
+- **Production** — when `AWS_ENDPOINT_URL_S3` is set, uploads go to an
+  S3-compatible bucket (Neon Object Storage). Objects in the `adwar-media`
+  bucket are `public_read`, so avatars are served at plain HTTPS URLs.
+
+The bucket is declared in `neon.ts` and provisioned with `neon deploy`, so it
+branches together with the database.
+
+## Machine-learning model
+
+The detector loads `vectorizer.pkl`, `scaler.pkl`, and `model.pkl` from
+`sql_detection/models/` (committed to the repository). The model is a
+scikit-learn `Pipeline` — character n-gram `TfidfVectorizer` →
+`StandardScaler` → `RandomForestClassifier` — trained on logged detections.
+
+Retrain from accumulated detection logs:
 
 ```bash
 python manage.py train_model
 ```
 
-Note: the model was trained on Python 3.10 / scikit-learn 1.7.0 / numpy 2.2.6.
-`requirements.txt` pins those versions for pickle compatibility. If the model
-fails to load on another environment, the app automatically falls back to
-regex-only detection.
+The pickled artifacts were produced with Python 3.10 / scikit-learn 1.7.0 /
+numpy 2.2.6; `requirements.txt` pins those versions for compatibility. If the
+model fails to load in an environment, the detector falls back to regex-only
+mode automatically.
 
-## Deployment (Vercel)
+## Deployment
 
-The project deploys to Vercel as a Django app — Vercel auto-detects
-`manage.py`, runs `collectstatic` during build, and serves static files from
-its CDN. `vercel.json` raises the function timeout to 60s and
-`pyproject.toml` runs migrations at build time.
+The app deploys to Vercel as a Django application — Vercel auto-detects
+`manage.py`, installs `requirements.txt`, runs `collectstatic`, and serves
+static files from its CDN.
 
-### 1. Database
+### Database
 
-SQLite does not persist on serverless platforms, so use a hosted Postgres
-(e.g. [Neon](https://neon.tech), which has a one-click Vercel integration):
+SQLite does not persist on serverless platforms. Use a hosted PostgreSQL
+database (the demo uses [Neon](https://neon.tech)):
 
-1. Create a Neon project and copy the connection string.
-2. In the Vercel project → **Settings → Environment Variables**, add:
+1. Create a Neon project and copy the pooled connection string.
+2. In Vercel → Project → **Settings → Environment Variables**, add
+   `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `SECRET_KEY`, `DEBUG=False`, and
+   the `AWS_*` object-storage variables.
+3. `vercel.json` runs `manage.py migrate` during the build using the direct
+   (unpooled) connection.
 
-   ```
-   DATABASE_URL=postgres://user:password@host/dbname
-   SECRET_KEY=<long-random-string>
-   DEBUG=False
-   ALLOWED_HOSTS=<your-app>.vercel.app
-   ```
-
-### 2. Deploy
-
-Either import the GitHub repo in the Vercel dashboard, or from the project root:
+### Deploy
 
 ```bash
-npm i -g vercel
-vercel        # preview deploy
-vercel --prod # production deploy
+vercel          # preview deployment
+vercel --prod   # production deployment
 ```
 
-### Known limitations on serverless
+Or connect the GitHub repository in the Vercel dashboard for automatic
+deployments on every push to `main`.
 
-- **Avatars / media uploads** are not persisted — Vercel's filesystem is
-  read-only and ephemeral. Uploads will fail gracefully with an error
-  message. For persistent media you would need external storage
-  (S3/R2/Blob) via `django-storages`.
-- Each serverless cold start loads the ML model, so the first request after
-  idle may be slower.
-
-## Useful commands
+## Management commands
 
 ```bash
-python manage.py check                 # system check
+python manage.py check                  # Django system check
 python manage.py collectstatic --noinput
-python manage.py train_model           # retrain ML model from DB logs
-python manage.py createsuperuser       # admin account
+python manage.py migrate                # apply database migrations
+python manage.py createsuperuser        # create an admin user
+python manage.py train_model            # retrain the ML detector
 ```
+
+## Project status
+
+- REST-ish JSON endpoints for detection, log analysis, incident reporting,
+  and status updates under `/sql_detection/`
+- Admin site at `/admin/`
+- Auth flows under `/` (login/register) and `/profile/`

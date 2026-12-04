@@ -82,10 +82,12 @@ class SQLInjectionLog(models.Model):
         return f"Log {self.id}: {self.log_type} - {self.severity}"
 
     def delete(self, *args, **kwargs):
-        # Delete associated log file if it exists
+        # Delete associated log file if it exists (storage-agnostic)
         if self.log_file:
-            if os.path.exists(self.log_file.path):
-                os.remove(self.log_file.path)
+            try:
+                self.log_file.delete(save=False)
+            except Exception:
+                pass
         super().delete(*args, **kwargs)
 
 # Model to store reported incidents

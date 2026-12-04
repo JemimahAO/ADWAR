@@ -20,7 +20,8 @@ class Profile(models.Model):
         # Handle avatar deletion first if needed
         if self.pk:  # If this is an update
             old_profile = Profile.objects.get(pk=self.pk)
-            if old_profile.avatar and self.avatar != old_profile.avatar:
+            if (old_profile.avatar and self.avatar != old_profile.avatar
+                    and old_profile.avatar.name != 'avatars/default-avatar.jpg'):
                 old_profile.avatar.delete(save=False)
 
         # Set default avatar if none exists
